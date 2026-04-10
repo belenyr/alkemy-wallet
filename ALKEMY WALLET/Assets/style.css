@@ -1,0 +1,55 @@
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.card {
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: scale(1.02);
+}
+
+.navbar {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+footer {
+    background-color: #f8f9fa;
+}
+
+.list-group-item {
+    border-left: 4px solid;
+}
+
+.list-group-item-success {
+    border-left-color: #28a745;
+}
+
+.list-group-item-warning {
+    border-left-color: #ffc107;
+}
+
+input:focus, select:focus {
+    box-shadow: 0 0 0 3px rgba(56, 239, 125, 0.3) !important;
+    border-color: #28a745 !important;
+}

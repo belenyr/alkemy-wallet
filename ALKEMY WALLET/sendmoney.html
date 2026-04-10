@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Dinero - Alkemy Wallet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="assets/css/custom-style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">Alkemy Wallet</a>
+        <a class="nav-link text-white" href="menu.html">Volver</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-info text-white rounded-top-4">
+                    <h4 class="mb-0">Enviar Dinero</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info text-center mb-4">
+                        <strong>Saldo actual:</strong> $<span id="saldoActual">0</span>
+                    </div>
+                    
+                    <div id="alert-container"></div>
+                    
+                    <!-- Búsqueda de contactos -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Buscar contacto</label>
+                        <input type="text" class="form-control" id="buscadorContacto" placeholder="Escribe para buscar...">
+                    </div>
+                    
+                    <!-- Lista de contactos -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mis contactos</label>
+                        <div id="listaContactos" class="list-group">
+                            <!-- Los contactos se cargan aquí -->
+                        </div>
+                    </div>
+                    
+                    <!-- Botón para agregar nuevo contacto -->
+                    <button id="btnMostrarFormContacto" class="btn btn-outline-primary w-100 mb-3">+ Agregar nuevo contacto</button>
+                    
+                    <!-- Formulario para agregar contacto (oculto al inicio) -->
+                    <div id="formNuevoContacto" style="display: none;">
+                        <hr>
+                        <h6>Nuevo contacto</h6>
+                        <div class="mb-2">
+                            <input type="text" class="form-control" id="nuevoContactoNombre" placeholder="Nombre completo">
+                        </div>
+                        <div class="mb-2">
+                            <input type="text" class="form-control" id="nuevoContactoCBU" placeholder="CBU (20 dígitos)">
+                        </div>
+                        <button id="btnGuardarContacto" class="btn btn-success btn-sm">Guardar</button>
+                        <button id="btnCancelarContacto" class="btn btn-secondary btn-sm">Cancelar</button>
+                        <hr>
+                    </div>
+                    
+                    <!-- Formulario de envío (visible solo al seleccionar contacto) -->
+                    <div id="formEnvio" style="display: none;">
+                        <div class="mb-3">
+                            <label for="montoEnvio" class="form-label fw-bold">Monto a transferir (CLP)</label>
+                            <input type="number" class="form-control" id="montoEnvio" min="100" placeholder="Ej: 10000" required>
+                        </div>
+                        <button id="btnConfirmarEnvio" class="btn btn-info w-100 py-2 fw-bold">Enviar dinero</button>
+                    </div>
+                    
+                    <div id="mensajeEnvio" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center text-muted py-4 mt-5 border-top">
+    <p class="mb-0">© 2026 Alkemy Wallet - Desarrollado por <strong>Belen Yanez</strong></p>
+</footer>
+
+<script>
+    let contactos = ["Ana Lopez", "Carlos Muñoz", "Maria Fernandez", "Pedro Ramirez", "Valentina Soto", "Felipe Gonzalez"];
+    let contactoSeleccionado = null;
+    
+    function mostrarSaldoActual() {
+        let saldo = localStorage.getItem("saldo");
+        if (!saldo) saldo = "450000";
+        $("#saldoActual").text(parseInt(saldo).toLocaleString());
+    }
+    
+    function cargarListaContactos(filtro = "") {
+        let contactosFiltrados = contactos;
+        if (filtro !== "") {
+            contactosFiltrados = contactos.filter(c => c.toLowerCase().includes(filtro.toLowerCase()));
+        }
+        
+        let html = '';
+        for (let i = 0; i < contactosFiltrados.length; i++) {
+            let contacto = contactosFiltrados[i];
+            let selectedClass = (contactoSeleccionado === contacto) ? 'active bg-info text-white' : '';
+            html += '<a href="#" class="list-group-item list-group-item-action ' + selectedClass + '" data-contacto="' + contacto + '">' + contacto + '</a>';
+        }
+        $("#listaContactos").html(html);
+        
+        // Evento para seleccionar contacto //
+        $(".list-group-item").click(function(e) {
+            e.preventDefault();
+            contactoSeleccionado = $(this).data("contacto");
+            $(".list-group-item").removeClass("active bg-info text-white");
+            $(this).addClass("active bg-info text-white");
+            $("#formEnvio").slideDown(300);
+            $("#mensajeEnvio").html("");
+        });
+    }
+    
+    $(document).ready(function() {
+        mostrarSaldoActual();
+        cargarListaContactos();
+        
+        // Búsqueda de contactos //
+        $("#buscadorContacto").on("keyup", function() {
+            let filtro = $(this).val();
+            cargarListaContactos(filtro);
+        });
+        
+        // Mostrar formulario nuevo contacto //
+        $("#btnMostrarFormContacto").click(function() {
+            $("#formNuevoContacto").slideDown(300);
+        });
+        
+        // Cancelar nuevo contacto //
+        $("#btnCancelarContacto").click(function() {
+            $("#formNuevoContacto").slideUp(300);
+            $("#nuevoContactoNombre").val("");
+            $("#nuevoContactoCBU").val("");
+        });
+        
+        // Guardar nuevo contacto con validación //
+        $("#btnGuardarContacto").click(function() {
+            let nombre = $("#nuevoContactoNombre").val().trim();
+            let cbu = $("#nuevoContactoCBU").val().trim();
+            
+            if (nombre === "") {
+                $("#alert-container").html('<div class="alert alert-danger alert-dismissible fade show" role="alert">El nombre es obligatorio<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                return;
+            }
+            
+            if (cbu === "" || cbu.length !== 20 || isNaN(cbu)) {
+                $("#alert-container").html('<div class="alert alert-danger alert-dismissible fade show" role="alert">CBU debe tener 20 dígitos numéricos<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                return;
+            }
+            
+            contactos.push(nombre);
+            cargarListaContactos();
+            $("#formNuevoContacto").slideUp(300);
+            $("#nuevoContactoNombre").val("");
+            $("#nuevoContactoCBU").val("");
+            
+            $("#alert-container").html('<div class="alert alert-success alert-dismissible fade show" role="alert">Contacto agregado exitosamente<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            setTimeout(function() {
+                $("#alert-container").html("");
+            }, 3000);
+        });
+        
+        // Confirmar envío //
+        $("#btnConfirmarEnvio").click(function() {
+            let monto = parseInt($("#montoEnvio").val());
+            let saldoActual = parseInt(localStorage.getItem("saldo"));
+            
+            if (!contactoSeleccionado) {
+                $("#mensajeEnvio").html('<div class="alert alert-warning">Selecciona un contacto primero</div>');
+                return;
+            }
+            
+            if (isNaN(monto) || monto < 100) {
+                $("#mensajeEnvio").html('<div class="alert alert-danger">El monto minimo es $100</div>');
+                return;
+            }
+            
+            if (monto > saldoActual) {
+                $("#mensajeEnvio").html('<div class="alert alert-danger">Saldo insuficiente</div>');
+                return;
+            }
+            
+            let nuevoSaldo = saldoActual - monto;
+            localStorage.setItem("saldo", nuevoSaldo);
+            
+            let historial = JSON.parse(localStorage.getItem("historial")) || [];
+            historial.unshift({
+                tipo: "Envio",
+                destino: contactoSeleccionado,
+                monto: monto,
+                fecha: new Date().toLocaleString(),
+                saldo: nuevoSaldo
+            });
+            localStorage.setItem("historial", JSON.stringify(historial));
+            
+            // Mensaje de confirmación //
+            $("#mensajeEnvio").html('<div class="alert alert-success">Transferencia exitosa! Enviaste $' + monto.toLocaleString() + ' a ' + contactoSeleccionado + '</div>');
+            
+            $("#montoEnvio").val("");
+            mostrarSaldoActual();
+            $("#formEnvio").slideUp(300);
+            contactoSeleccionado = null;
+            cargarListaContactos();
+            
+            setTimeout(function() {
+                $("#mensajeEnvio").html("");
+            }, 3000);
+        });
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
