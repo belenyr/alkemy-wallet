@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Alkemy Wallet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="assets/css/custom-style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">Alkemy Wallet</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="menu.html">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="deposit.html">Deposito</a></li>
+                <li class="nav-item"><a class="nav-link" href="sendmoney.html">Enviar</a></li>
+                <li class="nav-item"><a class="nav-link" href="transactions.html">Movimientos</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" href="login.html" id="logout">Salir</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card text-center shadow-lg border-0 rounded-4 bg-gradient-success text-white">
+                <div class="card-header bg-dark bg-opacity-25 rounded-top-4">
+                    <h5>Saldo disponible</h5>
+                </div>
+                <div class="card-body py-4">
+                    <h2 class="display-3 fw-bold text-dark" id="saldoMostrar">$0</h2>
+                    <p class="mt-2" id="userNameDisplay"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4 g-3">
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body">
+                    <div class="bg-warning bg-opacity-25 rounded-circle d-inline-flex p-3 mb-3">
+                        <span style="font-size: 30px;">💰</span>
+                    </div>
+                    <h5>Depositar fondos</h5>
+                    <p class="text-muted small">Agrega dinero a tu cuenta</p>
+                    <a href="deposit.html" class="btn btn-outline-success rounded-pill px-4">Depositar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body">
+                    <div class="bg-info bg-opacity-25 rounded-circle d-inline-flex p-3 mb-3">
+                        <span style="font-size: 30px;">📤</span>
+                    </div>
+                    <h5>Enviar dinero</h5>
+                    <p class="text-muted small">Transferencias a contactos</p>
+                    <a href="sendmoney.html" class="btn btn-outline-info rounded-pill px-4">Enviar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm border-0 rounded-4 h-100">
+                <div class="card-body">
+                    <div class="bg-secondary bg-opacity-25 rounded-circle d-inline-flex p-3 mb-3">
+                        <span style="font-size: 30px;">📋</span>
+                    </div>
+                    <h5>Historial</h5>
+                    <p class="text-muted small">Ultimos movimientos</p>
+                    <a href="transactions.html" class="btn btn-outline-secondary rounded-pill px-4">Ver</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center text-muted py-4 mt-5 border-top">
+    <p class="mb-0">© 2026 Alkemy Wallet - Desarrollado por <strong>Belen Yanez</strong></p>
+    <small>Version 1.0</small>
+</footer>
+
+<script>
+    function actualizarSaldo() {
+        let saldo = localStorage.getItem("saldo");
+        if (!saldo) saldo = "450000";
+        $("#saldoMostrar").text("$" + parseInt(saldo).toLocaleString());
+        
+        let userName = localStorage.getItem("userName") || "Belen Yanez";
+        $("#userNameDisplay").html("Bienvenida, <strong>" + userName + "</strong>");
+    }
+    
+    $(document).ready(function() {
+        if (!localStorage.getItem("loggedUser")) {
+            window.location.href = "login.html";
+        }
+        actualizarSaldo();
+        
+        $("#logout").click(function(e) {
+            localStorage.removeItem("loggedUser");
+            localStorage.removeItem("userEmail");
+            localStorage.removeItem("userName");
+            localStorage.removeItem("saldo");
+            localStorage.removeItem("historial");
+        });
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
